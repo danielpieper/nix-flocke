@@ -52,7 +52,7 @@ in
 
       (lib.hiPrio parallel)
       moreutils
-      nvtopPackages.amd
+      nvtop
       unzip
       gnupg
 

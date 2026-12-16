@@ -82,6 +82,15 @@
       flake = false;
     };
 
+    grafana-dashboards = {
+      url = "github:rfmoz/grafana-dashboards";
+      flake = false;
+    };
+    restic-exporter = {
+      url = "github:ngosang/restic-exporter";
+      flake = false;
+    };
+
     teslamate = {
       url = "github:teslamate-org/teslamate";
       # No nixpkgs.follows: teslamate builds with beam.packagesWith, which
@@ -164,6 +173,12 @@
       };
     in
     lib.mkFlake {
+      # nixpkgs 26.11 dropped x86_64-darwin, which broke evaluating it
+      supportedSystems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+
       channels-config = {
         allowUnfree = true;
       };
@@ -183,7 +198,7 @@
 
       systems.hosts = {
         tars.modules = with inputs; [
-          nixos-hardware.nixosModules.tuxedo-infinitybook-pro14-gen9-amd
+          nixos-hardware.nixosModules.tuxedo-infinitybook-pro15-gen10-amd
           nixos-hardware.nixosModules.common-gpu-amd
         ];
       };
@@ -206,6 +221,11 @@
       # make any `pkgs.flocke.*` reference inside a host config recurse back
       # into `nixosConfigurations`.
       outputs-builder = channels: {
+        # Not in checks/: deployChecks returns two derivations, which
+        # Snowfall's checks discovery drops.
+        checks =
+          inputs.deploy-rs.lib.${channels.nixpkgs.stdenv.hostPlatform.system}.deployChecks
+            inputs.self.deploy;
         packages = {
           # nix build .#octodns
           octodns = import ./dns/octodns.nix {

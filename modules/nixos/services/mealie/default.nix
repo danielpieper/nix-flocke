@@ -67,6 +67,14 @@ in
         MEALIE_BASE_URL = "https://mealie.${domain}";
       };
       serviceConfig = {
+        # After= only waits for mealie's process; the bridge exits on a 502
+        # if mealie isn't serving yet, which fails the switch.
+        ExecStartPre = pkgs.writeShellScript "wait-for-mealie" ''
+          until ${getExe pkgs.curl} -sf -o /dev/null http://127.0.0.1:${toString config.services.mealie.port}/api/app/about; do
+            sleep 2
+          done
+        '';
+        TimeoutStartSec = 120;
         ExecStart = getExe pkgs.flocke.mealie-bring-api;
         # BRING_USERNAME / BRING_PASSWORD / BRING_LIST_NAME (and optional
         # MEALIE_API_KEY) live in this sops EnvironmentFile.

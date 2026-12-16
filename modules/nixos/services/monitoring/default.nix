@@ -243,14 +243,7 @@ in
                 disableDeletion = true;
                 allowUiUpdates = false;
                 updateIntervalSeconds = 86400;
-                options.path =
-                  pkgs.fetchFromGitHub {
-                    owner = "rfmoz";
-                    repo = "grafana-dashboards";
-                    rev = "master";
-                    sha256 = "sha256-xRR2VQ/XkqSfhcON+idYgNQIZ5Sn1pSfYtqSdHKD4Bs=";
-                  }
-                  + "/prometheus/node-exporter-full.json";
+                options.path = "${inputs.grafana-dashboards}/prometheus/node-exporter-full.json";
               }
               {
                 name = "restic";
@@ -263,14 +256,7 @@ in
                 updateIntervalSeconds = 86400;
                 options.path =
                   let
-                    originalDashboard =
-                      pkgs.fetchFromGitHub {
-                        owner = "ngosang";
-                        repo = "restic-exporter";
-                        rev = "main";
-                        sha256 = "sha256-F0lNjAjtcOihSIJLux6Gyig7UU9Tl+PcZ0xQ/KryCpQ=";
-                      }
-                      + "/grafana/grafana_dashboard.json";
+                    originalDashboard = "${inputs.restic-exporter}/grafana/grafana_dashboard.json";
                     modifiedDashboard =
                       pkgs.runCommand "modified-restic-dashboard.json"
                         {
