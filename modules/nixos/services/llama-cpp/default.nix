@@ -5,7 +5,6 @@
   ...
 }:
 with lib;
-with lib.flocke;
 let
   cfg = config.services.flocke.llama-cpp;
 in
@@ -29,16 +28,26 @@ in
       description = "Port for the llama-server API";
     };
 
-    modelsPreset = mkOption {
-      type = types.nullOr (types.attrsOf types.attrs);
+    hfRepo = mkOption {
+      type = types.nullOr types.str;
       default = null;
-      description = "Models preset configuration (INI format, auto-downloads from HuggingFace)";
+      example = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL";
+      description = ''
+        HuggingFace `<user>/<repo>[:quant]` to serve. llama-server downloads it
+        (all shards of a split GGUF) into /var/cache/llama-cpp on first start.
+      '';
     };
 
     model = mkOption {
       type = types.nullOr types.path;
       default = null;
-      description = "Path to a local GGUF model file";
+      description = "Path to a local GGUF model file, instead of hfRepo";
+    };
+
+    alias = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "Model id the OpenAI-compatible API reports and accepts";
     };
 
     contextSize = mkOption {
@@ -47,29 +56,37 @@ in
       description = "Context window size";
     };
 
-    extraFlags = mkOption {
-      type = types.listOf types.str;
-      default = [ ];
-      description = "Extra flags passed to llama-server";
+    settings = mkOption {
+      type = types.attrs;
+      default = { };
+      description = "Extra llama-server arguments, merged into services.llama-cpp.settings";
     };
   };
 
   config = mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = (cfg.hfRepo == null) != (cfg.model == null);
+        message = "services.flocke.llama-cpp: set exactly one of hfRepo or model";
+      }
+    ];
+
     services.llama-cpp = {
       enable = true;
       package = pkgs.llama-cpp.override {
         vulkanSupport = cfg.acceleration == "vulkan";
         rocmSupport = cfg.acceleration == "rocm";
       };
-      inherit (cfg) port model modelsPreset;
-      extraFlags = [
-        "--jinja"
-        "-ngl"
-        "99"
-        "--ctx-size"
-        (toString cfg.contextSize)
-      ]
-      ++ cfg.extraFlags;
+      settings = {
+        inherit (cfg) port;
+        jinja = true;
+        n-gpu-layers = 99;
+        ctx-size = cfg.contextSize;
+      }
+      // optionalAttrs (cfg.hfRepo != null) { hf-repo = cfg.hfRepo; }
+      // optionalAttrs (cfg.model != null) { inherit (cfg) model; }
+      // optionalAttrs (cfg.alias != null) { inherit (cfg) alias; }
+      // cfg.settings;
     };
 
     environment.systemPackages = [ config.services.llama-cpp.package ];

@@ -124,23 +124,20 @@ in
         "*.img"
         "*.img.zst"
       ];
-      ollama = {
+      ollama.enable = false;
+      # Ollama can't pull sharded GGUFs from hf.co
+      llama-cpp = {
         enable = true;
         acceleration = "rocm";
-        loadModels = [
-          # Ollama's own build: curated template, known-good tool calling, and
-          # the vision encoder. Kept as the fallback if the Unsloth build below
-          # turns out to break pi's tools.
-          "qwen3.8:27b"
-          # Unsloth Dynamic v3.0 varies bit width per tensor from an imatrix
-          # calibration, so it holds accuracy better than a flat quant of the
-          # same size. 31.5 GB against the 44 GiB the 890M reports.
-          "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q8_K_XL"
-        ];
-      };
-      llama-cpp = {
-        enable = false;
-        acceleration = "vulkan";
+        hfRepo = "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q6_K";
+        alias = "qwen4-35b-a3b-uncensored";
+        contextSize = 131072;
+        settings = {
+          flash-attn = "on";
+          cache-type-k = "q8_0";
+          cache-type-v = "q8_0";
+          no-mmproj = true;
+        };
       };
     };
 
