@@ -221,11 +221,23 @@
       # make any `pkgs.flocke.*` reference inside a host config recurse back
       # into `nixosConfigurations`.
       outputs-builder = channels: {
-        # Not in checks/: deployChecks returns two derivations, which
-        # Snowfall's checks discovery drops.
+        # Only the schema check: deploy-activate builds every host's system.
+        # deploy-schema would too, as the profile paths carry string context,
+        # so drop that and validate the plain structure.
+        # Not in checks/: Snowfall's checks discovery expects one derivation
+        # per directory.
         checks =
-          inputs.deploy-rs.lib.${channels.nixpkgs.stdenv.hostPlatform.system}.deployChecks
-            inputs.self.deploy;
+          let
+            withoutContext = lib.mapAttrsRecursiveCond (v: !(lib.isDerivation v)) (
+              name: v: if lib.last name == "path" then builtins.unsafeDiscardStringContext "${v}" else v
+            ) inputs.self.deploy;
+          in
+          {
+            inherit
+              (inputs.deploy-rs.lib.${channels.nixpkgs.stdenv.hostPlatform.system}.deployChecks withoutContext)
+              deploy-schema
+              ;
+          };
         packages = {
           # nix build .#octodns
           octodns = import ./dns/octodns.nix {
