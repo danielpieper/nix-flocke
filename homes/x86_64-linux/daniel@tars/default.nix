@@ -6,8 +6,9 @@
 }:
 let
   publicKeyWork = "/home/${inputs.nix-secrets.user.name}/.ssh/${inputs.nix-secrets.work.publicKeyFilename}";
-  vlcSchweinerei = pkgs.writeShellScriptBin "vlc-schweinerei" ''
-    exec ${pkgs.vlc}/bin/vlc --fullscreen "$(cat ${config.sops.secrets.schweinerei_rtsp_url.path})"
+  # mpv instead of VLC: the Reolink main stream has duplicate DTS that deadlocks VLC's decoder
+  schweinereiCam = pkgs.writeShellScriptBin "schweinerei-cam" ''
+    exec ${pkgs.mpv}/bin/mpv --fs --profile=low-latency --rtsp-transport=tcp "$(cat ${config.sops.secrets.schweinerei_rtsp_url.path})"
   '';
 in
 {
@@ -126,12 +127,12 @@ in
   sops.secrets.schweinerei_rtsp_url = { };
 
   xdg.desktopEntries = {
-    "vlc-schweinerei" = {
+    "schweinerei-cam" = {
       type = "Application";
       name = "Schweinerei";
-      exec = "${vlcSchweinerei}/bin/vlc-schweinerei";
+      exec = "${schweinereiCam}/bin/schweinerei-cam";
       comment = "Guinea pig camera stream";
-      icon = "vlc";
+      icon = "mpv";
       categories = [
         "AudioVideo"
         "Video"
