@@ -97,6 +97,7 @@ in
     moonlight-qt
     vlc
     obsidian
+    t3code
   ];
 
   services = {
