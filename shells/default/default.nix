@@ -18,8 +18,7 @@ pkgs.mkShell {
     just
 
     octodns
-    # Broken test fixture, drop once nixpkgs#601192 is in nixos-unstable
-    (octodns-providers.bind.overridePythonAttrs { doCheck = false; })
+    octodns-providers.bind
     octodns-providers.hetzner
     # TODO: https://github.com/NixOS/nixpkgs/issues/398191
     # (octodns.withProviders (ps: [
