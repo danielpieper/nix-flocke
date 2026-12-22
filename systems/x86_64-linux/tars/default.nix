@@ -133,11 +133,14 @@ in
         hfRepo = "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q6_K";
         alias = "qwen4-35b-a3b-uncensored";
         contextSize = 131072;
+        idleTimeout = 900;
         settings = {
           flash-attn = "on";
           cache-type-k = "q8_0";
           cache-type-v = "q8_0";
           no-mmproj = true;
+          # Read the 22 GB n-gram table from disk on demand; auto disables this on iGPUs
+          lazy-mode = "on";
         };
       };
     };

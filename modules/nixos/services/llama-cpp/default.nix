@@ -7,6 +7,20 @@
 with lib;
 let
   cfg = config.services.flocke.llama-cpp;
+  onDemand = cfg.idleTimeout != null;
+  modelSettings =
+    optionalAttrs (cfg.hfRepo != null) { hf-repo = cfg.hfRepo; }
+    // optionalAttrs (cfg.model != null) { inherit (cfg) model; };
+  # Without a model of its own llama-server runs as a router: it spawns a child
+  # per preset on the first request. Other arguments are inherited by the child.
+  preset = pkgs.writeText "llama-cpp-presets.ini" (
+    generators.toINIWithGlobalSection { } {
+      globalSection.version = 1;
+      sections.${cfg.alias} = modelSettings // {
+        sleep-idle-seconds = cfg.idleTimeout;
+      };
+    }
+  );
 in
 {
   options.services.flocke.llama-cpp = {
@@ -56,6 +70,16 @@ in
       description = "Context window size";
     };
 
+    idleTimeout = mkOption {
+      type = types.nullOr types.ints.positive;
+      default = null;
+      example = 900;
+      description = ''
+        Load the model on the first request instead of at startup, and unload it
+        after this many seconds without one. Null keeps it loaded permanently.
+      '';
+    };
+
     settings = mkOption {
       type = types.attrs;
       default = { };
@@ -68,6 +92,10 @@ in
       {
         assertion = (cfg.hfRepo == null) != (cfg.model == null);
         message = "services.flocke.llama-cpp: set exactly one of hfRepo or model";
+      }
+      {
+        assertion = onDemand -> cfg.alias != null;
+        message = "services.flocke.llama-cpp: idleTimeout requires alias, which names the model preset";
       }
     ];
 
@@ -83,9 +111,15 @@ in
         n-gpu-layers = 99;
         ctx-size = cfg.contextSize;
       }
-      // optionalAttrs (cfg.hfRepo != null) { hf-repo = cfg.hfRepo; }
-      // optionalAttrs (cfg.model != null) { inherit (cfg) model; }
-      // optionalAttrs (cfg.alias != null) { inherit (cfg) alias; }
+      // (
+        if onDemand then
+          {
+            models-preset = preset;
+            models-max = 1;
+          }
+        else
+          modelSettings // optionalAttrs (cfg.alias != null) { inherit (cfg) alias; }
+      )
       // cfg.settings;
     };
 
