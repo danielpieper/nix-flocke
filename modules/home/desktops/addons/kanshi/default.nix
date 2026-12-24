@@ -102,30 +102,6 @@ in
             }
           ];
         }
-        {
-          profile.name = "ventx-docked";
-          profile.outputs = [
-            {
-              criteria = "eDP-1";
-              position = "0,991";
-              mode = "2560x1600@60.00Hz"; # 60Hz: 240Hz blanks/flickers on amdgpu 7.1.0 (gfx1150 eDP)
-              scale = 1.25;
-            }
-            {
-              # criteria = "DP-1";
-              criteria = "LG Electronics LG HDR WQHD 0x00005180";
-              mode = "3840x1600@59.99Hz";
-              position = "1920,471";
-            }
-            {
-              # criteria = "HDMI-A-1";
-              criteria = "Dell Inc. DELL U2715H GH85D67M14GL";
-              mode = "2560x1440@59.95Hz";
-              position = "5760,0";
-              transform = "90";
-            }
-          ];
-        }
       ];
     };
   };

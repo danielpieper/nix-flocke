@@ -1673,22 +1673,6 @@
         "type": "github"
       }
     },
-    "oidc2aws": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1716292433,
-        "narHash": "sha256-QCnYPbj8KTjiUaANsQieJpaZJ4ShR0YEP8rhCBXWr9o=",
-        "ref": "refs/heads/master",
-        "rev": "f0d111525ebb9e1226f5bd519f754bb9f89ba9dc",
-        "revCount": 22,
-        "type": "git",
-        "url": "ssh://git@git.ventx.org/ventx/aws/landing-zone/oidc2aws.git"
-      },
-      "original": {
-        "type": "git",
-        "url": "ssh://git@git.ventx.org/ventx/aws/landing-zone/oidc2aws.git"
-      }
-    },
     "pre-commit": {
       "inputs": {
         "flake-compat": "flake-compat_4",
@@ -1844,7 +1828,6 @@
         "stylix": "stylix",
         "teslamate": "teslamate",
         "tuxedo-nixos": "tuxedo-nixos",
-        "ventx": "ventx",
         "zjstatus": "zjstatus"
       }
     },
@@ -2334,27 +2317,6 @@
         "owner": "numtide",
         "repo": "flake-utils",
         "type": "github"
-      }
-    },
-    "ventx": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "oidc2aws": "oidc2aws"
-      },
-      "locked": {
-        "lastModified": 1741939199,
-        "narHash": "sha256-oM7R79aI6IyQyMZsLXpDqoV6/YQyF4qIm0sLW3dbSFg=",
-        "ref": "refs/heads/main",
-        "rev": "b565e80bd977a23d85553b57b3ac98fc05aebc38",
-        "revCount": 2,
-        "type": "git",
-        "url": "ssh://git@git.ventx.org/daniel/nix.git"
-      },
-      "original": {
-        "type": "git",
-        "url": "ssh://git@git.ventx.org/daniel/nix.git"
       }
     },
     "xwayland-satellite-stable": {

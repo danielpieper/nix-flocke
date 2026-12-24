@@ -103,11 +103,6 @@
       flake = false;
     };
 
-    ventx = {
-      url = "git+ssh://git@git.ventx.org/daniel/nix.git";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     pre-commit-hooks = {
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
