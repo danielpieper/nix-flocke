@@ -98,6 +98,7 @@ in
     vlc
     obsidian
     t3code
+    spotify
   ];
 
   services = {
