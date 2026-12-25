@@ -98,6 +98,7 @@ in
     vlc
     obsidian
     t3code
+    tea # t3code reads Forgejo pull requests through it
     spotify
   ];
 

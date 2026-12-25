@@ -107,8 +107,12 @@ in
         isNormalUser = true;
         group = cfg.user;
         inherit home;
-        # The wrapper only adds it to the server's PATH; signing in needs it in a shell
-        packages = [ pkgs.claude-code ];
+        # claude-code: the wrapper only adds it to the server's PATH; signing in
+        # needs it in a shell. tea: T3 reads Forgejo pull requests through it
+        packages = [
+          pkgs.claude-code
+          pkgs.tea
+        ];
       };
     };
 
