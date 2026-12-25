@@ -47,6 +47,11 @@
       modifiers.deathpenalty = "casual";
       inherit (inputs.nix-secrets.valheim) adminList permittedList;
     };
+    t3code = {
+      enable = true;
+      address = inputs.nix-secrets.networking.tailscale.hosts.hal;
+      wakeTargets = { inherit (inputs.nix-secrets.networking.wakeOnLan) skynet; };
+    };
   };
 
   boot = {

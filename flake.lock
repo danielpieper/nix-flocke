@@ -1146,10 +1146,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1794336253,
-        "narHash": "sha256-+27+GUI8H9jVDl0gR1G74UK9rSvdNwjYISUr7ZVUIe4=",
+        "lastModified": 1798211550,
+        "narHash": "sha256-fpic94pXlcHOoierKdv9S8nOYUYz399KGKOdb3C2qwA=",
         "ref": "main",
-        "rev": "69998c7bccdea86f12fb731051758eaa9ec7b8be",
+        "rev": "2df14d10155d03b1cdf19015f8ff4dbc4fb13e27",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/danielpieper/nix-secrets.git"
